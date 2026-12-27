@@ -4,3 +4,9 @@ __pycache__/
 .pytest_cache/
 .coverage
 *.egg-info/
+makale/*.aux
+makale/*.log
+makale/*.bbl
+makale/*.blg
+makale/*.out
+makale/main.pdf
