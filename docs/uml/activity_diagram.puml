@@ -17,32 +17,29 @@ else ([Hayır])
   stop
 endif
 :Eksik değer ve kod aralıklarını denetle (dogrula);
-if (Bütün kodlar geçerli mi?) then ([Evet])
+if (Veri eksiksiz ve kodlar geçerli mi?) then ([Evet])
 else ([Hayır])
-  :ValueError: aralık dışı değer, çıkış kodu 1;
+  :Hata mesajı yaz (ValueError), çıkış kodu 1;
   stop
 endif
 :Değişkenleri yeniden kodla;
-fork
-  :Betimsel özet ve yüzde tabloları;
-  :Şekil 1–4 (PNG);
-fork again
-  :Mann–Whitney U, Fisher, Spearman;
-  if (p < 0,05?) then ([Evet])
-    :H₀ reddedildi;
-  else ([Hayır])
-    :H₀ reddedilemedi;
-  endif
-  :Ders içi karıştırıcı kontrolü;
-  :Karar ağacı 5 katlı çapraz doğrulama;
-end fork
-:CSV, PNG ve sonuc.json kaydet;
-:git push;
-:GitHub Actions: PyTest (29 test) + uçtan uca çalıştırma;
-if (Bütün testler geçti mi?) then ([Evet])
-  :Sonuçlar raporda kullanılır;
+:Betimsel özet ve yüzde tablolarını hesapla, CSV kaydet;
+:Mann–Whitney U, Fisher, Spearman testlerini uygula;
+if (p < 0,05?) then ([Evet])
+  :H₀ reddedildi;
 else ([Hayır])
-  :Hata düzeltilir, testler yeniden çalıştırılır;
+  :H₀ reddedilemedi;
 endif
+note right: Her hipotez için ayrı değerlendirilir
+:Hipotez tablosunu (CSV) ve Şekil 1–4'ü (PNG) kaydet;
+:Ders içi karıştırıcı kontrolü;
+:Karar ağacı, 5 katlı çapraz doğrulama;
+:sonuc.json kaydet;
+repeat
+  :git push;
+  :GitHub Actions: PyTest (29 test) + uçtan uca çalıştırma;
+  backward :Hatayı düzelt;
+repeat while (Bütün testler geçti mi?) is ([Hayır]) not ([Evet])
+:Sonuçlar raporda kullanılır;
 stop
 @enduml

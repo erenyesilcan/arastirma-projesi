@@ -26,6 +26,7 @@ package "src/calisma_basari" {
     + karar(p, alfa): str
     + rank_biserial(u, n1, n2): float
     + betimsel_ozet(veri): DataFrame
+    + yuzde_tablo(veri, sutun, etiket): DataFrame
     + iki_grup(veri, sutun, hipotez): TestSonucu
     + devam_fisher(veri): TestSonucu
     + spearman(veri, x, y, hipotez): TestSonucu
@@ -34,8 +35,8 @@ package "src/calisma_basari" {
     + karar_agaci_cv(veri): dict
   }
   class "grafikler" as graf <<module>> {
-    + grup_cubuk(tablo, baslik, x, dosya): Path
-    + devam_ve_calisma(veri, tablo, dosya): Path
+    + grup_cubuk(tablo, baslik, xetiket, dosya): Path
+    + devam_ve_calisma(veri, devam_tablo, dosya, basliklar): Path
   }
   class "~__main~__.py" as cli <<CLI>> {
     + BEKLENEN_DOSYALAR: list
@@ -63,6 +64,7 @@ class TestSonucu <<dict>> {
   istatistik: float
   p: float
   etki: str
+  ek_bilgi: str
   karar: str
 }
 package "tests" {
@@ -72,6 +74,7 @@ package "tests" {
 cli ..> veri : kullanır
 cli ..> ist : kullanır
 cli ..> graf : kullanır
+graf ..> veri : kullanır
 veri "1" --> "145" Ogrenci : üretir
 ist ..> Ogrenci : okur
 ist "1" --> "1..*" TestSonucu : üretir

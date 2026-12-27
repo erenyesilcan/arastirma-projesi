@@ -18,7 +18,6 @@ actor "UCI ML Repository\n(dış sistem)" as UCI
 actor "GitHub Actions\n(CI)" as CI
 
 rectangle "calisma_basari analiz yazılımı" {
-  usecase "Veri setini indir ve\nlisansını doğrula" as UC1
   usecase "Analizi çalıştır\n(python -m calisma_basari)" as UC2
   usecase "Veriyi doğrula" as UC3
   usecase "Değişkenleri yeniden kodla" as UC4
@@ -27,8 +26,9 @@ rectangle "calisma_basari analiz yazılımı" {
   usecase "Karar ağacı keşif modeli" as UC7
   usecase "Otomatik testleri çalıştır\n(PyTest)" as UC8
   usecase "Colab'da notebook'u çalıştır" as UC9
-  usecase "Makale, repo ve\nvideoyu incele" as UC10
 }
+usecase "Veri setini indir ve\nlisansını doğrula" as UC1
+usecase "Makale, repo ve\nvideoyu incele" as UC10
 
 R --> UC1
 R --> UC2
@@ -39,8 +39,9 @@ UC2 ..> UC3 : <<include>>
 UC2 ..> UC4 : <<include>>
 UC2 ..> UC5 : <<include>>
 UC2 ..> UC6 : <<include>>
-UC7 ..> UC5 : <<extend>>
+UC2 ..> UC7 : <<include>>
 UC9 ..> UC2 : <<include>>
 CI --> UC8
+CI --> UC2
 H --> UC10
 @enduml

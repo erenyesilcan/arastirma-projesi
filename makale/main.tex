@@ -99,7 +99,7 @@ Karşılaştırma amacıyla Welch $t$ testi de raporlanmıştır. Veride ``hiç 
 \subsection{Yazılım mimarisi ve UML modelleri}
 Analiz, \texttt{calisma\_basari} adlı bir Python paketine dönüştürülmüştür. Paket dört modülden oluşur: \texttt{veri} (okuma, doğrulama, yeniden kodlama), \texttt{istatistik} (betimsel özet ve hipotez testleri), \texttt{grafikler} ve komut satırı arayüzü (\texttt{\_\_main\_\_}). \texttt{python -m calisma\_basari} komutu bütün tabloları, şekilleri ve bir \texttt{sonuc.json} dosyasını üretir.
 
-Şekil~\ref{fig:usecase}'deki Use Case diyagramı sistemin aktörlerini ve işlevlerini gösterir. Araştırmacı analizi komut satırından ya da Colab'da çalıştırır; analizin çalıştırılması veri doğrulama, yeniden kodlama, testler ve çıktı üretimini zorunlu olarak içerir. GitHub Actions ise her kod gönderiminde otomatik testleri çalıştıran ayrı bir aktördür.
+Şekil~\ref{fig:usecase}'deki Use Case diyagramı sistemin aktörlerini ve işlevlerini gösterir. Araştırmacı analizi komut satırından ya da Colab'da çalıştırır; analizin çalıştırılması veri doğrulama, yeniden kodlama, hipotez testleri, karar ağacı modeli ve çıktı üretimini zorunlu olarak içerir. GitHub Actions ise her kod gönderiminde otomatik testleri ve analizi çalıştıran ayrı bir aktördür.
 
 \begin{figure*}[!t]
 \centering
@@ -108,7 +108,7 @@ Analiz, \texttt{calisma\_basari} adlı bir Python paketine dönüştürülmüşt
 \label{fig:usecase}
 \end{figure*}
 
-Şekil~\ref{fig:class}'teki Class diyagramı paketin modüllerini ve veri modelini gösterir. Komut satırı modülü diğer üç modülü kullanır; \texttt{veri} modülü 145 öğrenci kaydı üretir, \texttt{istatistik} modülü bu kayıtları okuyarak test sonuçları üretir. Test modülleri paketin bütün katmanlarını sınar.
+Şekil~\ref{fig:class}'teki Class diyagramı paketin modüllerini ve veri modelini gösterir. Komut satırı modülü diğer üç modülü kullanır; \texttt{grafikler} modülü etiketleri \texttt{veri} modülünden alır. \texttt{veri} modülü 145 öğrenci kaydı üretir, \texttt{istatistik} modülü bu kayıtları okuyarak test sonuçları üretir. Test modülleri paketin bütün katmanlarını sınar.
 
 \begin{figure*}[!t]
 \centering
@@ -117,7 +117,7 @@ Analiz, \texttt{calisma\_basari} adlı bir Python paketine dönüştürülmüşt
 \label{fig:class}
 \end{figure*}
 
-Şekil~\ref{fig:activity}'deki Activity diyagramı programın çalışma akışını gösterir. Dosya bulunamazsa ya da kodlar geçerli aralık dışındaysa program anlaşılır bir hata mesajıyla sonlanır; aksi hâlde betimsel analiz ve hipotez testleri paralel kollarda yürütülür, sonuçlar kaydedilir ve testler sürekli entegrasyon ortamında çalıştırılır.
+Şekil~\ref{fig:activity}'deki Activity diyagramı programın çalışma akışını gösterir. Dosya bulunamazsa ya da kodlar geçerli aralık dışındaysa program anlaşılır bir hata mesajıyla sonlanır; aksi hâlde betimsel analiz, hipotez testleri, ders içi kontrol ve karar ağacı adımları sırayla yürütülür ve sonuçlar kaydedilir. Kod gönderildiğinde testler sürekli entegrasyon ortamında çalıştırılır; başarısız test olursa hata düzeltilip kod yeniden gönderilir.
 
 \begin{figure}[!t]
 \centering
