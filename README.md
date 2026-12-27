@@ -1,81 +1,118 @@
 # Yarı Zamanlı Çalışmanın Üniversite Öğrencilerinin Akademik Başarısı ve Derse Devamıyla İlişkisi
 
 **Araştırma Yöntem ve Teknikleri, 2026–2027 Güz** · Marmara Üniversitesi, Bilgisayar Programcılığı
-**Hazırlayan:** Eren Yeşilcan
+**Hazırlayan:** Eren Yeşilcan (360125504)
 
+[![Testler](https://github.com/erenyesilcan/arastirma-projesi/actions/workflows/testler.yml/badge.svg)](https://github.com/erenyesilcan/arastirma-projesi/actions/workflows/testler.yml)
 [![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/erenyesilcan/arastirma-projesi/blob/main/notebooks/analiz.ipynb)
 
-## Problem
-Pek çok üniversite öğrencisi okurken yarı zamanlı çalışıyor. Bunun not ortalaması ve derse devamla ilişkisi literatürde tutarlı değil. Bu proje, açık bir veri setiyle bu ilişkiyi tekrarlanabilir biçimde inceler.
+Bu depo, açık bir veri setiyle yürütülen ikincil veri analizinin **çalıştırılabilir Python paketini**, **PyTest testlerini**, **Colab notebook'unu**, UML diyagramlarını ve makale çıktılarını içerir.
 
-**Problem cümlesi:** Üniversite öğrencilerinin ek bir işte çalışma durumu ile akademik başarıları ve derse devamları arasında ilişki var mıdır?
+## Araştırma sorusu ve hipotezler
+**Problem:** Üniversite öğrencilerinin ek bir işte çalışma durumu ile akademik başarıları ve derse devamları arasında ilişki var mıdır?
 
-**Alt problemler**
-1. Öğrencilerin yüzde kaçı ek bir işte çalışıyor?
-2. Çalışan ve çalışmayanların kümülatif not ortalaması farklı mı?
-3. Dönem sonu ders notları farklı mı?
-4. Derse devam çalışma durumuna göre farklılaşıyor mu?
-5. Haftalık ders çalışma süresi ve derse devam, not ortalamasıyla ilişkili mi?
+| Kod | H₁ (araştırma hipotezi) | Test |
+|---|---|---|
+| H_a | Çalışan ve çalışmayan öğrencilerin kümülatif GNO'su farklıdır | Mann–Whitney U |
+| H_b | Dönem sonu ders notları farklıdır | Mann–Whitney U (+ Welch t) |
+| H_c | Derse devam çalışma durumuna göre farklılaşır | Fisher kesin testi |
+| H_d | Ders çalışma süresi ve derse devam GNO ile ilişkilidir | Spearman ρ |
 
-**Hipotezler (α = 0,05):** H₀: Çalışan ve çalışmayan öğrenciler arasında not ortalaması, ders notu ve derse devam açısından fark yoktur. H₁: Fark vardır.
-
-## Yöntem
-- **Desen:** Nicel, ilişkisel tarama · ikincil veri analizi
-- **Yöntem değişikliği:** Proje başlangıçta Google Forms anketi olarak planlanmıştı. 26.10.2026 tarihli ders duyurusu doğrultusunda katılımcılardan veri toplanmamış, proje açık veriyle yeniden düzenlenmiştir.
-- **Testler:** Mann–Whitney U (ana test), Welch t (karşılaştırma), Fisher kesin testi, Spearman ρ · keşif amaçlı karar ağacı (5 katlı çapraz doğrulama)
+Anlamlılık düzeyi α = 0,05 (çift yönlü). Ders duyurusu (26.10.2026) gereği katılımcılardan veri toplanmamış, proje açık veriyle yürütülmüştür.
 
 ## Veri seti
 | | |
 |---|---|
-| Ad | Higher Education Students Performance Evaluation |
-| Kaynak | UCI Machine Learning Repository · https://archive.ics.uci.edu/dataset/856 |
+| Ad | Higher Education Students Performance Evaluation (UCI ML Repository, ID 856) |
 | DOI | https://doi.org/10.24432/C51G82 |
 | Oluşturanlar | Nevriye Yılmaz, Boran Şekeroğlu |
 | Lisans | CC BY 4.0 |
 | Boyut | 145 öğrenci × 33 sütun, eksik değer yok |
-| Erişim tarihi | 23.11.2026 |
 | Kişisel veri | Yok (`STUDENT ID` yalnızca sıra numarası) |
 
-Ham dosya `data/higher_education_students_performance.csv` olarak değiştirilmeden saklanmıştır. Sütun kodlarının açıklaması için `data/VERI_SOZLUGU.md` dosyasına bakın.
+Ham dosya `data/higher_education_students_performance.csv` değiştirilmeden saklanır. Kodların anlamı için `data/VERI_SOZLUGU.md` dosyasına bakın.
+
+## Kurulum
+Python 3.10 veya üstü gerekir.
+```bash
+git clone https://github.com/erenyesilcan/arastirma-projesi.git
+cd arastirma-projesi
+pip install -r requirements.txt
+```
+
+## Çalıştırma
+```bash
+PYTHONPATH=src python -m calisma_basari                    # sonuçlar outputs/ klasörüne
+PYTHONPATH=src python -m calisma_basari --cikti sonuclar   # farklı klasör
+PYTHONPATH=src python -m calisma_basari --veri baska.csv   # farklı CSV (aynı sütun yapısı)
+```
+Windows PowerShell'de: `$env:PYTHONPATH="src"; python -m calisma_basari`.
+Alternatif olarak `pip install -e .` ile kurup `calisma-basari` komutunu kullanabilirsiniz.
+
+**Örnek çıktı**
+```
+Öğrenci sayısı: 145 · ek işte çalışan: 49 (%33.8)
+  H_a: Kümülatif GNO                            Mann–Whitney U           p = 0.6899  → H₀ reddedilemedi
+  H_b: Dönem sonu ders notu                     Mann–Whitney U           p = 0.0514  → H₀ reddedilemedi
+  H_c: Derse devam × çalışma                    Fisher kesin testi (2×2) p = 0.8385  → H₀ reddedilemedi
+  H_d: Haftalık ders çalışma × GNO              Spearman ρ               p = 0.5804  → H₀ reddedilemedi
+  H_d: Her zaman devam × GNO                    Spearman ρ               p = 0.0308  → H₀ reddedildi
+  Ek: Ders çalışma süresi × çalışma durumu      Mann–Whitney U           p = 0.2628  → H₀ reddedilemedi
+Karar ağacı %49.7 · temel model %55.2
+```
+Üretilen dosyalar: `outputs/tables/*.csv` (betimsel özet, yüzde tabloları, hipotez testleri), `outputs/figures/*.png` (Şekil 1–4), `outputs/sonuc.json`.
+
+## Testler
+```bash
+pytest                                         # 29 test durumu
+pytest --cov=calisma_basari --cov-report=term  # kod kapsamı (%99 satır kapsamı)
+pytest --html=docs/test/pytest_raporu.html --self-contained-html
+```
+Testler her `push` işleminde **GitHub Actions** ile otomatik çalışır (`.github/workflows/testler.yml`).
+
+| ID | Senaryo | Teknik / seviye |
+|---|---|---|
+| TC01 | Çalışma durumu kodlaması (Evet→1, Hayır→0) | Kara kutu · eşdeğer bölümleme |
+| TC02 | GNO ≥ 3.00 sınırı (kod 3 → 0, kod 4 → 1) | Kara kutu · sınır değer analizi |
+| TC03 | Aralık dışı kodların reddi, geçerli sınırların kabulü | Kara kutu · geçersiz bölmeler |
+| TC04 | `karar()` fonksiyonunun bütün dalları, p = 0,05 sınırı | Beyaz kutu · dal kapsamı |
+| TC05 | Rank-biserial etki büyüklüğü, aynı gruplarda p = 1 | Birim |
+| TC06 | Okuma → doğrulama → kodlama gerçek veride | Entegrasyon |
+| TC07 | Raporlanan p değerleri ve model doğruluğu | Regresyon |
+| TC08 | `python -m calisma_basari` uçtan uca, hatalı girdi | Sistem |
+| TC09 | Boş tablo, eksik değer, eksik sütun, olmayan dosya | Deneyim tabanlı · hata tahmini |
+| TC10 | Fisher testi için 2×2 tablo koşulu | Birim |
+
+HTML test raporu: `docs/test/pytest_raporu.html` · kapsam raporu: `docs/test/kapsam/index.html`.
 
 ## Klasör yapısı
 ```
-├── README.md
+├── src/calisma_basari/       paket: veri.py, istatistik.py, grafikler.py, __main__.py (CLI)
+├── tests/                    PyTest testleri (TC01–TC10)
+├── notebooks/analiz.ipynb    Colab notebook'u (analiz + paket + testler)
 ├── data/                     ham veri + veri sözlüğü
-├── notebooks/analiz.ipynb    Colab'da çalışan analiz
-├── outputs/
-│   ├── figures/              Şekil 1–4 (PNG)
-│   ├── tables/               betimsel ve test tabloları (CSV)
-│   └── sonuc.json            özet sonuçlar
+├── outputs/                  tablolar, şekiller, sonuc.json
 ├── docs/uml/                 Use Case, Class, Activity (.puml + .png)
+├── docs/test/                PyTest HTML raporu ve kapsam raporu
 ├── docs/ekran_goruntuleri/   GitHub ve Colab ekran görüntüleri
-├── docs/video/               proje videosu (proje_videosu.mp4)
-└── rapor/                    vize raporu (.docx)
+├── makale/                   IEEE bildirisi (LaTeX kaynakları + PDF)
+├── rapor/                    vize raporu
+├── .github/workflows/        GitHub Actions
+├── requirements.txt · pyproject.toml · LICENSE · THIRD_PARTY_NOTICES.md
 ```
 
-## Proje videosu
-[docs/video/proje_videosu.mp4](docs/video/proje_videosu.mp4): GitHub deposu ve Colab çalışmalarının 1,5 dakikalık anlatımı.
-
-## Nasıl çalıştırılır?
-**Google Colab:** `notebooks/analiz.ipynb` dosyasını açın, ardından *Çalışma zamanı → Tümünü çalıştır*. Veri bulunamazsa hücre CSV dosyasını yüklemenizi ister (`data/` klasöründeki dosyayı seçin).
-
-**Yerel:**
-```bash
-pip install pandas scipy matplotlib scikit-learn jupyter
-jupyter notebook notebooks/analiz.ipynb
-```
+## Kullanılan kütüphaneler
+pandas, NumPy, SciPy (istatistiksel testler), Matplotlib (grafikler), scikit-learn (karar ağacı), pytest, pytest-cov, pytest-html. Sürümler `requirements.txt` içinde sabitlenmiştir, lisanslar `THIRD_PARTY_NOTICES.md` dosyasındadır.
 
 ## Özet bulgular
-| | Çalışmıyor (n=96) | Çalışıyor (n=49) | Test |
-|---|---|---|---|
-| GNO ≥ 3.00 oranı | %45,8 | %42,9 | Mann–Whitney p = 0,690 |
-| Dönem sonu not medyanı | CC | DC | Mann–Whitney p = 0,051 (sınırda) |
-| Derse her zaman devam | %75,0 | %77,6 | Fisher p = 0,839 |
+- Öğrencilerin %33,8'i ek bir işte çalışıyor.
+- Kümülatif GNO'da çalışan ve çalışmayanlar arasında fark yok (p = 0,690).
+- Dönem sonu ders notunda çalışanlar aleyhine sınırda bir eğilim var (p = 0,051). Ders 1 içinde aynı yönde ama anlamlı değil (p = 0,234).
+- Derse her zaman devam etmek GNO ile zayıf ama anlamlı biçimde ilişkili (ρ = 0,179, p = 0,031).
+- Kesitsel veri olduğu için bulgular neden-sonuç ilişkisi göstermez.
 
-Derse her zaman devam etmek, not ortalamasıyla zayıf ama anlamlı biçimde ilişkilidir (Spearman ρ = 0,179, p = 0,031). Ayrıntılar raporda ve notebook'ta yer almaktadır.
-
-## Sınırlılıklar
-Tek üniversite ve 2019 verisi kullanılmıştır. Çalışma yalnızca evet/hayır olarak ölçülmüş, haftalık çalışma saati veride bulunmamaktadır. Değişkenler aralık kodlu ve öz bildirime dayalıdır. Kesitsel desen nedeniyle bulgular neden-sonuç ilişkisi göstermez.
+## Lisans
+Kaynak kod MIT lisanslıdır (`LICENSE`). Veri seti CC BY 4.0 lisanslıdır ve kaynağı gösterilerek paylaşılır.
 
 ## Yapay zekâ kullanımı
-Analiz kodunun taslağı, UML diyagramlarının PlantUML kodu ve metin düzenlemesi için Claude (Anthropic) yapay zekâ asistanından yardım alınmıştır. Bütün kaynaklar özgün yayın sayfalarından doğrulanmış, bütün sonuçlar notebook'ta yeniden üretilebilir durumdadır.
+Kod taslakları, test senaryoları, UML diyagramlarının PlantUML kodu, makale metninin düzenlenmesi ve sunum videosunun seslendirmesi için Claude (Anthropic) yapay zekâ asistanından yardım alınmıştır. Bütün kaynaklar özgün yayın sayfalarından doğrulanmış, bütün sayısal sonuçlar bu depodaki kod ve testlerle yeniden üretilebilir durumdadır.
