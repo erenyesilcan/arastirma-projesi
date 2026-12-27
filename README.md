@@ -115,4 +115,4 @@ pandas, NumPy, SciPy (istatistiksel testler), Matplotlib (grafikler), scikit-lea
 Kaynak kod MIT lisanslıdır (`LICENSE`). Veri seti CC BY 4.0 lisanslıdır ve kaynağı gösterilerek paylaşılır.
 
 ## Yapay zekâ kullanımı
-Kod taslakları, test senaryoları, UML diyagramlarının PlantUML kodu, makale metninin düzenlenmesi ve sunum videosunun seslendirmesi için Claude (Anthropic) yapay zekâ asistanından yardım alınmıştır. Bütün kaynaklar özgün yayın sayfalarından doğrulanmış, bütün sayısal sonuçlar bu depodaki kod ve testlerle yeniden üretilebilir durumdadır.
+Kod taslakları, test senaryoları, UML diyagramlarının PlantUML kodu, makale metninin düzenlenmesi ve sunum videosunun anlatım metni için Claude (Anthropic) yapay zekâ asistanından yardım alınmıştır. Bütün kaynaklar özgün yayın sayfalarından doğrulanmış, bütün sayısal sonuçlar bu depodaki kod ve testlerle yeniden üretilebilir durumdadır.
