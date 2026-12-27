@@ -1,6 +1,6 @@
 {
+  "surum": "1.0.0",
   "veri_kaynagi": "UCI Higher Education Students Performance Evaluation, DOI 10.24432/C51G82, CC BY 4.0",
-  "erisim_tarihi": "2026-11-23",
   "n": 145,
   "calisan": 49,
   "calisan_oran": 0.3379,
@@ -11,7 +11,8 @@
       "istatistik": 2258.5,
       "p": 0.6899,
       "etki": "r_rb = 0.040",
-      "ek_bilgi": "Welch t = -0.41, p = 0.6820; ort. çalışan 3.06 / çalışmayan 3.16"
+      "ek_bilgi": "Welch t = -0.41, p = 0.6820; ort. çalışan 3.06 / çalışmayan 3.16",
+      "karar": "H₀ reddedilemedi"
     },
     {
       "hipotez": "H_b: Dönem sonu ders notu",
@@ -19,7 +20,8 @@
       "istatistik": 1891.5,
       "p": 0.0514,
       "etki": "r_rb = 0.196",
-      "ek_bilgi": "Welch t = -2.10, p = 0.0383; ort. çalışan 2.71 / çalışmayan 3.49"
+      "ek_bilgi": "Welch t = -2.10, p = 0.0383; ort. çalışan 2.71 / çalışmayan 3.49",
+      "karar": "H₀ reddedilemedi"
     },
     {
       "hipotez": "H_c: Derse devam × çalışma",
@@ -27,7 +29,8 @@
       "istatistik": 0.868,
       "p": 0.8385,
       "etki": "OR = 0.87",
-      "ek_bilgi": "Veride 'hiç devam etmeyen' öğrenci yok; tablo 2×2"
+      "ek_bilgi": "Veride 'hiç devam etmeyen' öğrenci yok; tablo 2×2",
+      "karar": "H₀ reddedilemedi"
     },
     {
       "hipotez": "H_d: Haftalık ders çalışma × GNO",
@@ -35,7 +38,8 @@
       "istatistik": 0.046,
       "p": 0.5804,
       "etki": "ρ = 0.046",
-      "ek_bilgi": ""
+      "ek_bilgi": "",
+      "karar": "H₀ reddedilemedi"
     },
     {
       "hipotez": "H_d: Her zaman devam × GNO",
@@ -43,17 +47,27 @@
       "istatistik": 0.179,
       "p": 0.0308,
       "etki": "ρ = 0.179",
-      "ek_bilgi": ""
+      "ek_bilgi": "",
+      "karar": "H₀ reddedildi"
     },
     {
       "hipotez": "Ek: Ders çalışma süresi × çalışma durumu",
       "test": "Mann–Whitney U",
       "istatistik": 2599.5,
       "p": 0.2628,
-      "etki": "",
-      "ek_bilgi": ""
+      "etki": "r_rb = -0.105",
+      "ek_bilgi": "Welch t = 1.28, p = 0.2028; ort. çalışan 2.35 / çalışmayan 2.12",
+      "karar": "H₀ reddedilemedi"
     }
   ],
+  "ders_ici_kontrol": {
+    "ders": 1,
+    "n": 66,
+    "calisan": 20,
+    "ort_calisan": 1.95,
+    "ort_calismayan": 2.43,
+    "p": 0.2342
+  },
   "makine_ogrenmesi": {
     "agac_dogruluk": 0.4966,
     "agac_std": 0.0352,
