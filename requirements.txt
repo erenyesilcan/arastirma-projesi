@@ -1,0 +1,10 @@
+# Analiz
+pandas==3.0.5
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+scikit-learn==1.9.1
+# Testler
+pytest==9.1.1
+pytest-cov==7.1.0
+pytest-html==4.2.0
