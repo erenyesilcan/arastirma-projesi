@@ -32,6 +32,7 @@ package "src/calisma_basari" {
     + spearman(veri, x, y, hipotez): TestSonucu
     + tum_testler(veri): DataFrame
     + ders_ici_kontrol(veri, ders): dict
+    + ders_tabakali_kontrol(veri, sutun, tekrar, tohum): dict
     + karar_agaci_cv(veri): dict
   }
   class "grafikler" as graf <<module>> {

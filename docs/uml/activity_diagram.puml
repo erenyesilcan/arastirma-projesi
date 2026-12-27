@@ -32,7 +32,7 @@ else ([Hayır])
 endif
 note right: Her hipotez için ayrı değerlendirilir
 :Hipotez tablosunu (CSV) ve Şekil 1–4'ü (PNG) kaydet;
-:Ders içi karıştırıcı kontrolü;
+:Ders kontrolü: en kalabalık ders\nve bütün dersler (tabakalı);
 :Karar ağacı, 5 katlı çapraz doğrulama;
 :sonuc.json kaydet;
 repeat

@@ -13,7 +13,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Bağımlılıkları kur
-        run: pip install pandas numpy scipy matplotlib scikit-learn pytest pytest-cov
+        run: pip install -r requirements.txt
       - name: Testleri çalıştır
         run: pytest --cov=calisma_basari --cov-report=term
       - name: Analizi uçtan uca çalıştır

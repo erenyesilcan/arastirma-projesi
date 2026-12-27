@@ -11,6 +11,12 @@
 \usepackage[hidelinks]{hyperref}
 \renewcommand{\IEEEkeywordsname}{Anahtar Kelimeler}
 \graphicspath{{figures/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Küçük büyük harfli başlıklarda Türkçe noktalı i
+\makeatletter
+\DeclareRobustCommand{\ki}{{\fontsize{.8\dimexpr\f@size pt}{\f@baselineskip}\normalfont İ}}
+\makeatother
+\pdfstringdefDisableCommands{\def\ki{i}}
 \hyphenation{Mann-Whitney yük-sek-öğ-re-tim}
 
 \begin{document}
@@ -25,31 +31,31 @@
 \maketitle
 
 \begin{abstract}
-Bu çalışmada, üniversite öğrencilerinin ek bir işte çalışmasının kümülatif not ortalaması, dönem sonu ders notu ve derse devamla ilişkisi incelenmiştir. Katılımcılardan doğrudan veri toplanmamış; analiz, UCI Machine Learning Repository'de açık lisansla yayımlanan 145 öğrencilik bir veri seti üzerinde ikincil veri analizi olarak yürütülmüştür. Değişkenler sıralı kategorik olduğundan Mann–Whitney U, Fisher kesin testi ve Spearman sıra korelasyonu kullanılmıştır. Öğrencilerin \%33,8'i ek bir işte çalışmaktadır. Çalışan ve çalışmayan öğrencilerin not ortalamaları arasında anlamlı fark bulunmamış ($p=0{,}690$); dönem sonu ders notunda çalışanlar aleyhine sınırda bir eğilim görülmüş ($p=0{,}051$), ancak bu eğilim ders değişkeni kontrol edildiğinde anlamlılığını yitirmiştir. Derse her zaman devam etmek, not ortalamasıyla zayıf ama anlamlı biçimde ilişkilidir ($\rho=0{,}179$, $p=0{,}031$). Analiz, komut satırından çalışan bir Python paketine dönüştürülmüş ve PyTest ile kara kutu, beyaz kutu, entegrasyon, sistem ve regresyon düzeylerinde 10 senaryodan oluşan 29 test durumuyla doğrulanmıştır. Testlerin tamamı geçmiş, satır kapsamı \%99 olarak ölçülmüştür.
+Bu çalışmada, üniversite öğrencilerinin ek bir işte çalışmasının kümülatif not ortalaması, dönem sonu ders notu ve derse devamla ilişkisi incelenmiştir. Katılımcılardan doğrudan veri toplanmamış; analiz, UCI Machine Learning Repository'de açık lisansla yayımlanan 145 öğrencilik bir veri seti üzerinde ikincil veri analizi olarak yürütülmüştür. Değişkenler sıralı kategorik olduğundan Mann–Whitney U, Fisher kesin testi ve Spearman sıra korelasyonu kullanılmıştır. Öğrencilerin \%33,8'i ek bir işte çalışmaktadır. Çalışan ve çalışmayan öğrencilerin not ortalamaları arasında anlamlı fark bulunmamış ($p=0{,}690$); dönem sonu ders notunda çalışanlar aleyhine sınırda bir eğilim görülmüştür ($p=0{,}051$). Dersler tabaka olarak kontrol edildiğinde eğilim aynı yönde sürmüş, ancak anlamlılığı kullanılan yönteme göre değişmiştir ($p=0{,}027$ ve $p\approx0{,}06$). Derse her zaman devam etmek, not ortalamasıyla zayıf ama anlamlı biçimde ilişkilidir ($\rho=0{,}179$, $p=0{,}031$). Analiz, komut satırından çalışan bir Python paketine dönüştürülmüş ve PyTest ile kara kutu, beyaz kutu, entegrasyon, sistem ve regresyon düzeylerinde 10 senaryodan oluşan 29 test durumuyla doğrulanmıştır. Testlerin tamamı geçmiş, satır kapsamı \%99 olarak ölçülmüştür.
 \end{abstract}
 
 \begin{IEEEkeywords}
 yarı zamanlı çalışma, akademik başarı, derse devam, ikincil veri analizi, yazılım testi, PyTest
 \end{IEEEkeywords}
 
-\section{Giriş}
-Pek çok üniversite öğrencisi öğrenimini sürdürürken ekonomik nedenlerle ya da iş deneyimi kazanmak için yarı zamanlı çalışmaktadır. Türkiye'de çalışan yükseköğretim öğrencileriyle yapılan bir taramada öğrencilerin büyük bölümü iş ve ders saatlerinin çakıştığını ve çalışmanın ders verimini düşürdüğünü bildirmiştir \cite{aydemir2022}. Buna karşın uluslararası literatürde öğrenci çalışmasının notlar üzerindeki etkisi konusunda tutarlı bir sonuç bulunmamaktadır \cite{neyt2019,kroupova2024}.
+\section{G\ki{}r\ki{}ş}
+Pek çok üniversite öğrencisi öğrenimini sürdürürken ekonomik nedenlerle ya da iş deneyimi kazanmak için yarı zamanlı çalışmaktadır. Türkiye'de çalışan yükseköğretim öğrencileriyle yapılan bir taramada öğrencilerin \%60'ı iş ve ders saatlerinin çakıştığını, \%58,6'sı çalışmanın ders verimini düşürdüğünü bildirmiştir \cite{aydemir2022}. Buna karşın uluslararası literatürde öğrenci çalışmasının notlar üzerindeki etkisi konusunda tutarlı bir sonuç bulunmamaktadır \cite{neyt2019,kroupova2024}.
 
 Bu çalışmanın araştırma sorusu şudur: \emph{Üniversite öğrencilerinin ek bir işte çalışma durumu ile akademik başarıları ve derse devamları arasında ilişki var mıdır?} Soru dört hipotezle sınanmıştır: çalışan ve çalışmayan öğrencilerin kümülatif not ortalaması ($H_a$) ve dönem sonu ders notu ($H_b$) farklıdır; derse devam çalışma durumuna göre farklılaşır ($H_c$); haftalık ders çalışma süresi ve derse devam not ortalamasıyla ilişkilidir ($H_d$). Her hipotez için sıfır hipotezi ``fark ya da ilişki yoktur'' biçimindedir.
 
-Proje başlangıçta Google Forms anketiyle veri toplanacak biçimde planlanmıştır. Ders kapsamında katılımcılardan doğrudan veri toplanmaması kararı üzerine araştırma, açık ve lisanslı bir veri setiyle ikincil veri analizi olarak yeniden düzenlenmiştir. Çalışmanın katkıları şunlardır: (i) Türk not sisteminin (AA--FF) kullanıldığı bir üniversitenin açık verisiyle çalışma--başarı ilişkisinin sınanması, (ii) analizin tekrarlanabilir, test edilmiş bir yazılım paketine dönüştürülmesi ve (iii) raporlanan bütün sayıların otomatik regresyon testleriyle korunması.
+Proje başlangıçta Google Forms anketiyle veri toplanacak biçimde planlanmıştır. Ders kapsamında katılımcılardan doğrudan veri toplanmaması kararı üzerine araştırma, açık ve lisanslı bir veri setiyle ikincil veri analizi olarak yeniden düzenlenmiştir. Çalışmanın katkıları şunlardır: (i) Türk not sisteminin (AA--FF) kullanıldığı bir üniversitenin açık verisiyle çalışma--başarı ilişkisinin sınanması, (ii) analizin tekrarlanabilir, test edilmiş bir yazılım paketine dönüştürülmesi ve (iii) raporlanan istatistiklerin otomatik regresyon testleriyle korunması.
 
-\section{İlgili Çalışmalar}
+\section{İlg\ki{}l\ki{} Çalışmalar}
 Öğrenci çalışmasının etkisi konusundaki bulgular çalışma yoğunluğuna ve kullanılan yönteme göre değişmektedir (Tablo~\ref{tab:literatur}). Stinebrickner ve Stinebrickner, zorunlu çalışma programı olan bir kolejin verisiyle ek çalışma saatlerinin notları belirgin biçimde düşürdüğünü göstermiştir \cite{stinebrickner2003}. Nonis ve Hudson ise ders çalışmaya ve işe ayrılan sürenin akademik performans üzerinde doğrudan bir etkisi bulunmadığını bildirmiştir \cite{nonis2006}. Darolia, ABD'de ulusal düzeyde temsilî veride notların ek çalışma saatlerinden zarar gördüğüne dair kanıt bulamamış, ancak tam zamanlı öğrencilerin dönem başına daha az kredi tamamladığını göstermiştir \cite{darolia2014}. Triventi, gözlenmeyen bireysel farklar hesaba katıldığında düşük yoğunluklu çalışmanın bile akademik ilerlemeyi yavaşlattığını bulmuştur \cite{triventi2014}.
 
-Sentez çalışmaları bu farklılıkları açıklamaya yardımcı olur. Neyt ve arkadaşlarının derlemesine göre öğrenci çalışmasının olumsuz etkisi notlardan çok öğrenime devam etme gibi eğitim kararlarında belirgindir \cite{neyt2019}. 69 çalışmayı birleştiren meta-analiz ise yayın yanlılığı düzeltildiğinde ortalama etkinin olumsuz ama küçük kaldığını, yoğun çalışmada daha olumsuz olduğunu göstermiştir \cite{kroupova2024}. Derse devam konusunda Credé ve arkadaşlarının meta-analizi, devamın not ortalamasıyla güçlü biçimde ilişkili olduğunu bulmuştur \cite{crede2010}. Ders çalışma süresinin tek başına zayıf bir yordayıcı olduğu, belirleyici olanın çalışmanın niteliği olduğu da ileri sürülmüştür \cite{plant2005}. Türkiye'deki çalışmalar çoğunlukla öğrenci algısına dayanmaktadır \cite{aydemir2022,ozmen2023}. Not verisiyle çalışma durumunu açık ve tekrarlanabilir biçimde karşılaştıran çalışmalar sınırlıdır; bu çalışma bu boşluğa katkı sunmayı amaçlamaktadır.
+Sentez çalışmaları bu farklılıkları açıklamaya yardımcı olur. Neyt ve arkadaşlarının derlemesine göre öğrenci çalışmasının olumsuz etkisi notlardan çok öğrenime devam etme gibi eğitim kararlarında belirgindir \cite{neyt2019}. 69 çalışmayı birleştiren meta-analiz ise literatürün genel olarak olumsuz ama ekonomik açıdan önemsiz bir ortalama etkiye işaret ettiğini, etkinin okulu bırakma kararlarında daha belirgin olduğunu göstermiştir \cite{kroupova2024}. Derse devam konusunda Credé ve arkadaşlarının meta-analizi, devamın not ortalamasıyla güçlü biçimde ilişkili olduğunu bulmuştur \cite{crede2010}. Ders çalışma süresinin tek başına zayıf bir yordayıcı olduğu, belirleyici olanın çalışmanın niteliği olduğu da ileri sürülmüştür \cite{plant2005}. Türkiye'deki çalışmalar çoğunlukla öğrenci algısına dayanmaktadır \cite{aydemir2022,ozmen2023}. Not verisiyle çalışma durumunu açık ve tekrarlanabilir biçimde karşılaştıran çalışmalar sınırlıdır; bu çalışma bu boşluğa katkı sunmayı amaçlamaktadır.
 
 \begin{table}[!t]
-\caption{Literatürdeki Başlıca Çalışmaların Özeti}
+\caption{L\ki{}teratürdek\ki{} Başlıca Çalışmaların Özet\ki{}}
 \label{tab:literatur}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{1.9cm}p{2.3cm}p{3.6cm}@{}}
+\begin{tabular}{@{}L{1.0cm}L{2.9cm}L{3.9cm}@{}}
 \toprule
 Kaynak & Veri / yöntem & Temel bulgu \\
 \midrule
@@ -70,11 +76,11 @@ Kaynak & Veri / yöntem & Temel bulgu \\
 Araştırma nicel, ilişkisel tarama desenindedir. Kullanılan veri seti, Yılmaz ve Şekeroğlu'nun öğrenci performansını yapay zekâ yöntemleriyle sınıflandırmak amacıyla 2019'da Kıbrıs'ta bir üniversitenin mühendislik ve eğitim fakültelerinden topladığı ve UCI Machine Learning Repository'de CC BY 4.0 lisansıyla yayımlanan veridir \cite{yilmaz2019,uci2023}. Veri 145 öğrenci ve 33 sütundan oluşur, eksik değer içermez ve kişisel tanımlayıcı barındırmaz. Kullanılan değişkenler Tablo~\ref{tab:degiskenler}'de verilmiştir. Örneklem uygunluk örneklemi olduğundan bulgular genellenemez.
 
 \begin{table}[!t]
-\caption{Analizde Kullanılan Değişkenler}
+\caption{Anal\ki{}zde Kullanılan Değ\ki{}şkenler}
 \label{tab:degiskenler}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{2.0cm}p{4.2cm}p{1.4cm}@{}}
+\begin{tabular}{@{}L{2.0cm}L{4.2cm}L{1.4cm}@{}}
 \toprule
 Değişken & Kodlar & Rol \\
 \midrule
@@ -94,7 +100,7 @@ Not ortalaması ve ders notu aralık kodlu sıralı değişkenler olduğundan ik
 r_{rb} = 1 - \frac{2U}{n_1 n_2}.
 \label{eq:rrb}
 \end{equation}
-Karşılaştırma amacıyla Welch $t$ testi de raporlanmıştır. Veride ``hiç devam etmeyen'' öğrenci bulunmadığından çalışma durumu ile devam arasındaki ilişki $2\times2$ tabloda Fisher kesin testiyle, sıralı değişkenler arasındaki ilişki Spearman sıra korelasyonuyla incelenmiştir. Anlamlılık düzeyi $\alpha=0{,}05$ (çift yönlü) alınmıştır. Dönem sonu notları farklı derslerden geldiği için ders değişkeni karıştırıcı olarak ayrıca denetlenmiştir. Son olarak keşif amacıyla, üç değişkenle GNO'nun 3,00 ve üzeri olup olmadığını tahmin eden derinliği 3 ile sınırlı bir karar ağacı, 5 katlı tabakalı çapraz doğrulamayla çoğunluk sınıfı temel modeliyle karşılaştırılmıştır. Hesaplamalar SciPy ve scikit-learn ile yapılmıştır \cite{virtanen2020,pedregosa2011}.
+$U$ çalışan grup için hesaplandığından pozitif değer çalışanların daha düşük değer aldığını gösterir. Karşılaştırma amacıyla Welch $t$ testi de raporlanmıştır. Veride ``hiç devam etmeyen'' öğrenci bulunmadığından çalışma durumu ile devam arasındaki ilişki $2\times2$ tabloda Fisher kesin testiyle, sıralı değişkenler arasındaki ilişki Spearman sıra korelasyonuyla incelenmiştir. Anlamlılık düzeyi $\alpha=0{,}05$ (çift yönlü) alınmıştır. Dönem sonu notları farklı derslerden geldiği için ders değişkeni karıştırıcı olarak iki yolla denetlenmiştir: en kalabalık ders içinde Mann--Whitney U testiyle ve bütün dersler tabaka alınarak van Elteren testi (tabakalı Mann--Whitney) \cite{vanelteren1960} ile ders içi permütasyon testiyle (20.000 tekrar). Bu denetimler duyarlılık analizidir; hipotez kararı ana teste göre verilmiştir. Son olarak keşif amacıyla, üç değişkenle GNO'nun 3,00 ve üzeri olup olmadığını tahmin eden derinliği 3 ile sınırlı bir karar ağacı, 5 katlı tabakalı çapraz doğrulamayla çoğunluk sınıfı temel modeliyle karşılaştırılmıştır. Hesaplamalar SciPy ve scikit-learn ile yapılmıştır \cite{virtanen2020,pedregosa2011}.
 
 \subsection{Yazılım mimarisi ve UML modelleri}
 Analiz, \texttt{calisma\_basari} adlı bir Python paketine dönüştürülmüştür. Paket dört modülden oluşur: \texttt{veri} (okuma, doğrulama, yeniden kodlama), \texttt{istatistik} (betimsel özet ve hipotez testleri), \texttt{grafikler} ve komut satırı arayüzü (\texttt{\_\_main\_\_}). \texttt{python -m calisma\_basari} komutu bütün tabloları, şekilleri ve bir \texttt{sonuc.json} dosyasını üretir.
@@ -108,7 +114,7 @@ Analiz, \texttt{calisma\_basari} adlı bir Python paketine dönüştürülmüşt
 \label{fig:usecase}
 \end{figure*}
 
-Şekil~\ref{fig:class}'teki Class diyagramı paketin modüllerini ve veri modelini gösterir. Komut satırı modülü diğer üç modülü kullanır; \texttt{grafikler} modülü etiketleri \texttt{veri} modülünden alır. \texttt{veri} modülü 145 öğrenci kaydı üretir, \texttt{istatistik} modülü bu kayıtları okuyarak test sonuçları üretir. Test modülleri paketin bütün katmanlarını sınar.
+Şekil~\ref{fig:class}'deki Class diyagramı paketin modüllerini ve veri modelini gösterir. Komut satırı modülü diğer üç modülü kullanır; \texttt{grafikler} modülü etiketleri \texttt{veri} modülünden alır. \texttt{veri} modülü 145 öğrenci kaydı üretir, \texttt{istatistik} modülü bu kayıtları okuyarak test sonuçları üretir. Test modülleri paketin bütün katmanlarını sınar.
 
 \begin{figure*}[!t]
 \centering
@@ -117,7 +123,7 @@ Analiz, \texttt{calisma\_basari} adlı bir Python paketine dönüştürülmüşt
 \label{fig:class}
 \end{figure*}
 
-Şekil~\ref{fig:activity}'deki Activity diyagramı programın çalışma akışını gösterir. Dosya bulunamazsa ya da kodlar geçerli aralık dışındaysa program anlaşılır bir hata mesajıyla sonlanır; aksi hâlde betimsel analiz, hipotez testleri, ders içi kontrol ve karar ağacı adımları sırayla yürütülür ve sonuçlar kaydedilir. Kod gönderildiğinde testler sürekli entegrasyon ortamında çalıştırılır; başarısız test olursa hata düzeltilip kod yeniden gönderilir.
+Şekil~\ref{fig:activity}'teki Activity diyagramı programın çalışma akışını gösterir. Dosya bulunamazsa ya da kodlar geçerli aralık dışındaysa program anlaşılır bir hata mesajıyla sonlanır; aksi hâlde betimsel analiz, hipotez testleri, ders kontrolü ve karar ağacı adımları sırayla yürütülür ve sonuçlar kaydedilir. Kod gönderildiğinde testler sürekli entegrasyon ortamında çalıştırılır; başarısız test olursa hata düzeltilip kod yeniden gönderilir.
 
 \begin{figure}[!t]
 \centering
@@ -128,10 +134,10 @@ Analiz, \texttt{calisma\_basari} adlı bir Python paketine dönüştürülmüşt
 
 \section{Bulgular}
 \subsection{Betimsel bulgular}
-Örneklemdeki 145 öğrencinin 49'u (\%33,8) ek bir işte çalışmaktadır. Grupların betimsel istatistikleri Tablo~\ref{tab:betimsel}'de verilmiştir. Kümülatif not ortalaması dağılımları iki grupta birbirine çok benzerdir (Şekil~\ref{fig:gno}). Dönem sonu ders notunda ise çalışanlarda FF oranı daha yüksek, AA oranı daha düşüktür (Şekil~\ref{fig:not}).
+Örneklemdeki 145 öğrencinin 49'u (\%33,8) ek bir işte çalışmaktadır. Grupların betimsel istatistikleri Tablo~\ref{tab:betimsel}'te verilmiştir. Kümülatif not ortalaması dağılımları iki grupta birbirine çok benzerdir (Şekil~\ref{fig:gno}). Dönem sonu ders notunda ise çalışanlarda FF oranı daha yüksek, AA oranı daha düşüktür (Şekil~\ref{fig:not}).
 
 \begin{table}[!t]
-\caption{Çalışma Durumuna Göre Betimsel İstatistikler}
+\caption{Çalışma Durumuna Göre Bet\ki{}msel İstat\ki{}st\ki{}kler}
 \label{tab:betimsel}
 \centering
 \footnotesize
@@ -165,15 +171,15 @@ Ders çalışma kod ortalaması (1--5) & 2,13 & 2,35 \\
 \end{figure}
 
 \subsection{Hipotez testleri}
-Test sonuçları Tablo~\ref{tab:testler}'de özetlenmiştir. Kümülatif GNO'da çalışan ve çalışmayan öğrenciler arasında anlamlı fark yoktur ve etki büyüklüğü ihmal edilebilir düzeydedir ($r_{rb}=0{,}04$). Dönem sonu ders notunda ana test sınırda kalmıştır ($p=0{,}051$, $r_{rb}=0{,}20$). Karşılaştırma amaçlı Welch $t$ testi anlamlı çıkmıştır ($t=-2{,}10$, $p=0{,}038$), ancak değişken sıralı olduğundan bu sonuç destekleyici bilgi olarak değerlendirilmiştir. Çalışan öğrenciler derslere eşit dağılmamıştır. En kalabalık ders içinde ($n=66$, 20 çalışan) fark aynı yönde kalmakla birlikte anlamlı değildir (not kod ortalaması 1,95'e karşı 2,43; $p=0{,}234$). Derse devam oranı iki grupta benzerdir. Derse her zaman devam etmek not ortalamasıyla zayıf ama anlamlı biçimde ilişkiliyken haftalık ders çalışma süresi ilişkili bulunmamıştır (Şekil~\ref{fig:devam}).
+Test sonuçları Tablo~\ref{tab:testler}'te özetlenmiştir. Kümülatif GNO'da çalışan ve çalışmayan öğrenciler arasında anlamlı fark yoktur ve etki büyüklüğü ihmal edilebilir düzeydedir ($r_{rb}=0{,}04$). Dönem sonu ders notunda ana test sınırda kalmıştır ($p=0{,}051$, $r_{rb}=0{,}20$). Karşılaştırma amaçlı Welch $t$ testi anlamlı çıkmıştır ($t=-2{,}10$, $p=0{,}038$), ancak değişken sıralı olduğundan bu sonuç destekleyici bilgi olarak değerlendirilmiştir. Çalışan öğrenciler derslere eşit dağılmamıştır. En kalabalık ders içinde ($n=66$, 20 çalışan) fark aynı yönde ama anlamlı değildir (not kod ortalaması 1,95'e karşı 2,43; $p=0{,}234$). Dokuz ders birlikte ele alındığında ise eğilim kaybolmamıştır: dokuz dersin tamamında çalışanların ortalaması daha düşüktür (ders içi ağırlıklı fark $-$0,51 not kodu). Van Elteren testi anlamlı ($z=-2{,}21$, $p=0{,}027$), ders içi permütasyon testi sınırdadır ($p\approx0{,}06$). Üç derste yalnızca birer çalışan öğrenci bulunduğundan bu sonuç kesin kanıt sayılmamıştır. Derse devam oranı iki grupta benzerdir. Derse her zaman devam etmek not ortalamasıyla zayıf ama anlamlı biçimde ilişkiliyken haftalık ders çalışma süresi ilişkili bulunmamıştır (Şekil~\ref{fig:devam}).
 
 \begin{table}[!t]
-\caption{Hipotez Testi Sonuçları ($\alpha=0{,}05$, Çift Yönlü)}
+\caption{H\ki{}potez Test\ki{} Sonuçları ($\alpha=0{,}05$, Ç\ki{}ft Yönlü)}
 \label{tab:testler}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{2.05cm}lrrl@{}}
+\begin{tabular}{@{}L{2.05cm}lrrl@{}}
 \toprule
 Hipotez & Test & İst. & $p$ & Karar \\
 \midrule
@@ -201,24 +207,24 @@ Karar ağacı 5 katlı çapraz doğrulamada ortalama \%49,7 ($\pm$3,5) doğruluk
 Projenin yazılım kısmı Python ile geliştirildiğinden test aracı olarak PyTest seçilmiştir \cite{pytestdocs}. PyTest, sade \texttt{assert} ifadeleriyle test yazılmasına, \texttt{parametrize} ile aynı testin farklı girdilerle çoğaltılmasına, \texttt{fixture} ile ortak hazırlık adımlarının paylaşılmasına ve geçici klasörlerle (\texttt{tmp\_path}) dosya üreten kodun güvenle sınanmasına olanak tanır. Eklentilerle HTML test raporu (\texttt{pytest-html}) ve kod kapsamı (\texttt{pytest-cov}) üretilmiştir. Araç projenin üç katmanında kullanılmıştır: veri doğrulama ve kodlama fonksiyonları (birim), okuma--doğrulama--kodlama zinciri (entegrasyon) ve komut satırı uygulamasının tamamı (sistem). Testler ayrıca GitHub Actions ile her kod gönderiminde otomatik çalıştırılmaktadır.
 
 \subsection{Test tasarımı}
-Test senaryoları ISTQB'nin test tasarım teknikleri sınıflandırmasına göre hazırlanmıştır \cite{istqb2023,sommerville2016}. Kara kutu teknikleri olarak eşdeğer bölümleme (çalışma durumu kodları), sınır değer analizi (GNO 3,00 eşiği ve her değişkenin geçerli aralığının uçları) ve geçersiz bölmeler kullanılmıştır. Beyaz kutu düzeyinde \texttt{karar()} fonksiyonunun bütün dalları, $p=\alpha$ sınırı ve hata dalı dahil sınanmıştır. Deneyim tabanlı hata tahmini ile boş tablo, eksik değer, eksik sütun ve olmayan dosya durumları denenmiştir. Raporda yer alan bütün sayılar bir regresyon testiyle sabitlenmiştir; böylece koddaki bir değişiklik bu sayıları değiştirirse test başarısız olur.
+Test senaryoları ISTQB'nin test tasarım teknikleri sınıflandırmasına göre hazırlanmıştır \cite{istqb2023,sommerville2016}. Kara kutu teknikleri olarak eşdeğer bölümleme (çalışma durumu kodları), sınır değer analizi (GNO 3,00 eşiği ve her değişkenin geçerli aralığının uçları) ve geçersiz bölmeler kullanılmıştır. Beyaz kutu düzeyinde \texttt{karar()} fonksiyonunun bütün dalları, $p=\alpha$ sınırı ve hata dalı dahil sınanmıştır. Deneyim tabanlı hata tahmini ile boş tablo, eksik değer, eksik sütun ve olmayan dosya durumları denenmiştir. Tablo~\ref{tab:betimsel} ve \ref{tab:testler}'teki değerler, ders kontrolü ve karar ağacı sonuçları bir regresyon testiyle sabitlenmiştir; koddaki bir değişiklik bu sayıları değiştirirse test başarısız olur.
 
 \begin{table*}[!t]
 \caption{Test Senaryoları: Beklenen ve Gerçekleşen Sonuçlar}
 \label{tab:senaryolar}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{0.75cm}p{3.6cm}p{2.8cm}p{4.6cm}p{2.6cm}p{0.9cm}@{}}
+\begin{tabular}{@{}L{0.75cm}L{3.6cm}L{2.8cm}L{4.6cm}L{2.6cm}L{0.9cm}@{}}
 \toprule
 ID & Senaryo & Teknik / seviye & Beklenen sonuç & Gerçekleşen & Durum \\
 \midrule
 TC01 & Çalışma durumunun kodlanması & Eşdeğer bölümleme & Evet (1) $\rightarrow$ 1, Hayır (2) $\rightarrow$ 0 & 1 ve 0 & Geçti \\
 TC02 & GNO $\geq$ 3,00 göstergesi & Sınır değer & Kod 3 $\rightarrow$ 0; kod 4 ve 5 $\rightarrow$ 1 & 0, 1, 1 & Geçti \\
 TC03 & Aralık dışı ve sınır kodlar & Geçersiz bölmeler & 8, $-$1, 0, 3, 4 gibi kodlar \texttt{ValueError}; aralık uçları kabul & 5 hata + 10 kabul & Geçti \\
-TC04 & \texttt{karar()} fonksiyonu & Beyaz kutu, dal kapsamı & $p<0{,}05$ reddedildi; $p\geq0{,}05$ reddedilemedi; $p>1$ hata & 4 dal + hata dalı & Geçti \\
-TC05 & Rank-biserial etki büyüklüğü & Birim & $U=n_1n_2/2 \rightarrow 0$; $U=0 \rightarrow 1$; özdeş gruplarda $p=1$ & 0; 1; $p=1$ & Geçti \\
+TC04 & \texttt{karar()} fonksiyonu & Beyaz kutu, dal kapsamı & $p<0{,}05$ reddedildi; $p\geq0{,}05$ reddedilemedi; $p>1$ hata & 4 değer + hata dalı & Geçti \\
+TC05 & Rank-biserial etki büyüklüğü & Birim & $U=n_1n_2/2 \rightarrow 0$; $U=0 \rightarrow 1$; özdeş gruplarda (tabakalı testte de) $p=1$ & 0; 1; $p=1$ & Geçti \\
 TC06 & Gerçek veride hazırlık zinciri & Entegrasyon & 145 satır, 49 çalışan, tekil öğrenci no & 145, 49, tekil & Geçti \\
-TC07 & Raporlanan sonuçların korunması & Regresyon & $p$ = 0,690 / 0,051 / 0,839; $\rho$ = 0,179; ağaç \%49,7 & Birebir aynı & Geçti \\
+TC07 & Raporlanan sonuçların korunması & Regresyon & Tablo~\ref{tab:betimsel} ve \ref{tab:testler}, ders kontrolü ve ağaç sayıları & Birebir aynı & Geçti \\
 TC08 & \texttt{python -m calisma\_basari} & Sistem & Çıkış kodu 0, 10 çıktı dosyası; hatalı girdide kod 1 ve mesaj & 0 / 10 dosya; 1 & Geçti \\
 TC09 & Boş, eksik ve bozuk girdiler & Hata tahmini & Her durumda anlaşılır hata (\texttt{ValueError} veya \texttt{FileNotFound\-Error}) & Beklenen hatalar & Geçti \\
 TC10 & Fisher testi için tablo boyutu & Birim & 2$\times$2 tabloda test; 3 kategoride açık hata & Test + hata & Geçti \\
@@ -227,7 +233,7 @@ TC10 & Fisher testi için tablo boyutu & Birim & 2$\times$2 tabloda test; 3 kate
 \end{table*}
 
 \subsection{Test sonuçları}
-On senaryo, parametrelerle birlikte 29 test durumuna karşılık gelmektedir (Tablo~\ref{tab:senaryolar}). Testlerin tamamı yaklaşık 5 saniyede geçmiştir (Şekil~\ref{fig:pytest}). Kod kapsamı paket genelinde \%99 olarak ölçülmüştür (179 ifadeden 178'i). Kapsanmayan tek satır, modülün doğrudan betik olarak çalıştırıldığı \texttt{if \_\_name\_\_ == "\_\_main\_\_"} satırıdır (Şekil~\ref{fig:kapsam}).
+On senaryo, parametrelerle birlikte 29 test durumuna karşılık gelmektedir (Tablo~\ref{tab:senaryolar}). Testlerin tamamı yaklaşık 5 saniyede geçmiştir (Şekil~\ref{fig:pytest}). Kod kapsamı paket genelinde \%99 olarak ölçülmüştür (203 ifadeden 202'si). Kapsanmayan tek satır, modülün doğrudan betik olarak çalıştırıldığı \texttt{if \_\_name\_\_ == "\_\_main\_\_"} satırıdır (Şekil~\ref{fig:kapsam}).
 
 \begin{figure}[!t]
 \centering
@@ -246,16 +252,16 @@ On senaryo, parametrelerle birlikte 29 test durumuna karşılık gelmektedir (Ta
 Testlerin geçmesi yazılımın hatasız olduğunu kanıtlamaz; yalnızca sınanan koşullarda beklenen davranışın gözlendiğini gösterir. Bu nedenle test kapsamı, en çok risk taşıyan iki noktaya yoğunlaştırılmıştır: verinin hatalı kodlanması (sonuçları sessizce bozabilir) ve raporlanan sayıların kod değişiklikleriyle kayması.
 
 \section{Tartışma}
-Çalışan ve çalışmayan öğrencilerin not ortalamaları arasında fark bulunmaması, notların çalışmadan zarar görmediğini bildiren çalışmalarla \cite{nonis2006,darolia2014} ve ortalama etkinin küçük olduğunu gösteren meta-analizle uyumludur \cite{kroupova2024}. Dönem sonu ders notundaki sınırda ve dersler arası farklılıktan etkilenen olumsuz eğilim, etkinin bağlama ve çalışma yoğunluğuna bağlı olduğunu vurgulayan bulgularla birlikte düşünülmelidir \cite{stinebrickner2003,triventi2014}. Bu veride çalışma yoğunluğu ölçülmediğinden yoğun ve az çalışan öğrenciler aynı grupta yer almaktadır; bu durum olası bir etkiyi gizlemiş olabilir. Devam ile not ortalaması arasındaki ilişki meta-analiz bulgusuyla aynı yöndedir, ancak daha zayıftır \cite{crede2010}; bunun nedeni devamın yalnızca iki düzeyde ölçülmesi olabilir. Ders çalışma süresinin ilişkisiz çıkması, sürenin miktarından çok niteliğinin önemli olduğu görüşüyle uyumludur \cite{plant2005}.
+Çalışan ve çalışmayan öğrencilerin not ortalamaları arasında fark bulunmaması, notların çalışmadan zarar görmediğini bildiren çalışmalarla \cite{nonis2006,darolia2014} ve ortalama etkinin küçük olduğunu gösteren meta-analizle uyumludur \cite{kroupova2024}. Dönem sonu ders notundaki olumsuz eğilim, ders kontrolünden sonra da aynı yönde kalmıştır; bu nedenle yalnızca öğrencilerin derslere dağılımından kaynaklanıyor görünmemektedir. Bu bulgu, etkinin bağlama ve çalışma yoğunluğuna bağlı olduğunu vurgulayan bulgularla birlikte düşünülmelidir \cite{stinebrickner2003,triventi2014}. Bu veride çalışma yoğunluğu ölçülmediğinden yoğun ve az çalışan öğrenciler aynı grupta yer almaktadır; bu durum olası bir etkiyi gizlemiş olabilir. Devam ile not ortalaması arasındaki ilişki meta-analiz bulgusuyla aynı yöndedir, ancak daha zayıftır \cite{crede2010}; bunun nedeni devamın yalnızca iki düzeyde ölçülmesi olabilir. Ders çalışma süresinin ilişkisiz çıkması, sürenin miktarından çok niteliğinin önemli olduğu görüşüyle uyumludur \cite{plant2005}.
 
 \section{Sonuç}
-Bu çalışmada açık bir veri setiyle yarı zamanlı çalışmanın akademik başarı ve derse devamla ilişkisi incelenmiş, kümülatif not ortalamasında fark bulunmamış, dönem sonu ders notunda ise doğrulanması gereken sınırda bir eğilim görülmüştür. Analiz test edilmiş, tekrarlanabilir bir yazılım paketine dönüştürülmüştür. Çalışmanın sınırlılıkları; tek üniversiteden 145 öğrencilik 2019 verisi, çalışmanın yalnızca evet/hayır olarak ölçülmesi, aralık kodlu ve öz bildirime dayalı değişkenler ve kesitsel desendir; bulgular neden-sonuç ilişkisi göstermez. Gelecek çalışmalarda haftalık çalışma saatini içeren daha büyük ve çok kurumlu veri setleriyle, ders ve demografik değişkenleri birlikte kontrol eden sıralı lojistik regresyon modellerinin kullanılması önerilmektedir.
+Bu çalışmada açık bir veri setiyle yarı zamanlı çalışmanın akademik başarı ve derse devamla ilişkisi incelenmiş, kümülatif not ortalamasında fark bulunmamış, dönem sonu ders notunda ise çalışanlar aleyhine, ders kontrolünden sonra da süren ve daha büyük veriyle doğrulanması gereken sınırda bir eğilim görülmüştür. Analiz test edilmiş, tekrarlanabilir bir yazılım paketine dönüştürülmüştür. Çalışmanın sınırlılıkları; tek üniversiteden 145 öğrencilik 2019 verisi, çalışmanın yalnızca evet/hayır olarak ölçülmesi, aralık kodlu ve öz bildirime dayalı değişkenler ve kesitsel desendir; bulgular neden-sonuç ilişkisi göstermez. Gelecek çalışmalarda haftalık çalışma saatini içeren daha büyük ve çok kurumlu veri setleriyle, ders ve demografik değişkenleri birlikte kontrol eden sıralı lojistik regresyon modellerinin kullanılması önerilmektedir.
 
-\section*{Veri ve Kod Erişilebilirliği}
+\section*{Ver\ki{} ve Kod Er\ki{}ş\ki{}leb\ki{}l\ki{}rl\ki{}ğ\ki{}}
 Kaynak kod, testler, veri ve çıktılar \url{https://github.com/erenyesilcan/arastirma-projesi} adresinde MIT (kod) ve CC BY 4.0 (veri) lisanslarıyla paylaşılmıştır. Colab notebook'u depodaki \texttt{notebooks/analiz.ipynb} dosyasıdır.
 
 \section*{Yapay Zekâ Kullanım Beyanı}
-Bu çalışmada Anthropic'in Claude yapay zekâ asistanından analiz ve test kodlarının taslaklarının yazılmasında, UML diyagramlarının PlantUML koduyla çizilmesinde, makale metninin düzenlenmesinde ve sunum videosunun anlatım metninin hazırlanmasında yardım alınmıştır. Kaynakçadaki bütün kaynaklar yayıncı veya dizin kayıtlarından doğrulanmıştır. Bütün sayısal sonuçlar paylaşılan kodla yeniden üretilebilir ve otomatik testlerle denetlenmektedir. Çalışmanın içeriğinden yazar sorumludur.
+Bu çalışmada Anthropic'in Claude yapay zekâ asistanından analiz ve test kodlarının taslaklarının yazılmasında, UML diyagramlarının PlantUML koduyla çizilmesinde, makale metninin taslağının yazılmasında ve düzenlenmesinde, sunum videosunun anlatım metninin hazırlanmasında yardım alınmıştır. Kaynakçadaki bütün kaynaklar yayıncı veya dizin kayıtlarından doğrulanmıştır. Bütün sayısal sonuçlar paylaşılan kodla yeniden üretilebilir ve otomatik testlerle denetlenmektedir. Çalışmanın içeriğinden yazar sorumludur.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

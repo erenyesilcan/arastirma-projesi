@@ -90,6 +90,37 @@ def ders_ici_kontrol(veri: pd.DataFrame, ders: int = 1) -> dict:
             "p": round(float(u.pvalue), 4)}
 
 
+def ders_tabakali_kontrol(veri: pd.DataFrame, sutun: str = "not_kodu", tekrar: int = 20000, tohum: int = 42) -> dict:
+    """Karıştırıcı kontrolü: bütün dersleri tabaka alıp çalışan/çalışmayan farkını yalnızca ders içinde sınar.
+
+    İki yöntem: van Elteren testi (tabakalı Mann–Whitney, ağırlık 1/(N+1)) ve ders içi permütasyon testi
+    (ders sabit etkisiyle aynı ağırlıkta, n1·n0/N, ortalama farkı).
+    """
+    rng = np.random.default_rng(tohum)
+    pay = varyans = fark = agirlik = 0.0
+    benzetim, dusuk, dersler = np.zeros(tekrar), 0, 0
+    for _, d in veri.groupby("ders"):
+        y, c = d[sutun].to_numpy(float), d["calisiyor"].to_numpy() == 1
+        n, n1 = len(y), int(c.sum())
+        n0 = n - n1
+        if n1 == 0 or n0 == 0:      # ders içinde karşılaştırma yapılamaz
+            continue
+        r = stats.rankdata(y)
+        pay += (r[c].sum() - n1 * (n + 1) / 2) / (n + 1)
+        varyans += n1 * n0 / (n * (n - 1)) * ((r - (n + 1) / 2) ** 2).sum() / (n + 1) ** 2
+        ders_farki, w = y[c].mean() - y[~c].mean(), n1 * n0 / n
+        fark, agirlik = fark + w * ders_farki, agirlik + w
+        secim = np.argsort(rng.random((tekrar, n)), axis=1)[:, :n1]     # ders içinde rastgele "çalışan" ata
+        toplam = y[secim].sum(axis=1)
+        benzetim += w * (toplam / n1 - (y.sum() - toplam) / n0)
+        dersler, dusuk = dersler + 1, dusuk + int(ders_farki < 0)
+    z = pay / np.sqrt(varyans)
+    p_perm = (1 + int((np.abs(benzetim) >= abs(fark) - 1e-9).sum())) / (tekrar + 1)
+    return {"ders_sayisi": dersler, "calisan_ort_dusuk_ders": dusuk, "van_elteren_z": round(float(z), 2),
+            "van_elteren_p": round(float(2 * stats.norm.sf(abs(z))), 4),
+            "ders_ici_fark": round(float(fark / agirlik), 2), "permutasyon_p": round(float(p_perm), 3)}
+
+
 def karar_agaci_cv(veri: pd.DataFrame, tohum: int = 42) -> dict:
     """7. hafta uygulaması: karar ağacını çoğunluk sınıfı temel modeliyle karşılaştırır."""
     from sklearn.dummy import DummyClassifier

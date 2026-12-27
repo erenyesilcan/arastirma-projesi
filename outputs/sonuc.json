@@ -68,6 +68,14 @@
     "ort_calismayan": 2.43,
     "p": 0.2342
   },
+  "ders_tabakali_kontrol": {
+    "ders_sayisi": 9,
+    "calisan_ort_dusuk_ders": 9,
+    "van_elteren_z": -2.21,
+    "van_elteren_p": 0.0268,
+    "ders_ici_fark": -0.51,
+    "permutasyon_p": 0.056
+  },
   "makine_ogrenmesi": {
     "agac_dogruluk": 0.4966,
     "agac_std": 0.0352,
