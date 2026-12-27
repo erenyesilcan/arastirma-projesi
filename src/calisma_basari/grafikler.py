@@ -27,21 +27,27 @@ def _grup_cubuk(ax, tablo: pd.DataFrame) -> None:
 
 def grup_cubuk(tablo: pd.DataFrame, baslik: str, xetiket: str, dosya: Path) -> Path:
     fig, ax = plt.subplots(figsize=(8, 4))
-    _grup_cubuk(ax, tablo); ax.set_xlabel(xetiket); ax.set_title(baslik, loc="left", fontsize=11)
+    _grup_cubuk(ax, tablo); ax.set_xlabel(xetiket)
+    if baslik:
+        ax.set_title(baslik, loc="left", fontsize=11)
     fig.tight_layout(); fig.savefig(dosya, dpi=200); plt.close(fig)
     return dosya
 
 
-def devam_ve_calisma(veri: pd.DataFrame, devam_tablo: pd.DataFrame, dosya: Path) -> Path:
+def devam_ve_calisma(veri: pd.DataFrame, devam_tablo: pd.DataFrame, dosya: Path, basliklar: bool = True) -> Path:
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     _grup_cubuk(axes[0], devam_tablo)
-    axes[0].set_title("Şekil 3. Derse devam", loc="left", fontsize=11)
+    if basliklar:
+        axes[0].set_title("Şekil 3. Derse devam", loc="left", fontsize=11)
+    else:
+        axes[0].set_title("(a) Derse devam", loc="left", fontsize=11)
     oran = veri.groupby("haftalik_calisma")["gno_3_ustu"].agg(["mean", "size"])
     axes[1].bar([ETIKET_CALISMA[k] for k in oran.index], oran["mean"] * 100, color="#2a78d6", zorder=3, width=0.6)
     for i, (m, s) in enumerate(zip(oran["mean"], oran["size"])):
         axes[1].text(i, m * 100 + 1.5, f"n={s}", ha="center", fontsize=8, color="#52514e")
     axes[1].set_ylabel("GNO ≥ 3.00 olanların oranı (%)"); axes[1].set_xlabel("Haftalık ders çalışma süresi")
-    axes[1].set_title("Şekil 4. Ders çalışma süresi ve yüksek GNO", loc="left", fontsize=11)
+    axes[1].set_title("Şekil 4. Ders çalışma süresi ve yüksek GNO" if basliklar else "(b) Ders çalışma süresi ve GNO ≥ 3.00",
+                      loc="left", fontsize=11)
     axes[1].grid(axis="x", visible=False)
     fig.tight_layout(); fig.savefig(dosya, dpi=200); plt.close(fig)
     return dosya
