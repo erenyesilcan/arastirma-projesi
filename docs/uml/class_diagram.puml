@@ -8,51 +8,74 @@ skinparam class {
   BorderColor #2a78d6
   HeaderBackgroundColor #EAF2FC
 }
-hide circle
-title Class Diyagramı: Kavramsal Veri Modeli
+skinparam packageBorderColor #8899aa
+hide empty members
+title Class Diyagramı: calisma_basari paketi ve veri modeli (final)
 
-class VeriSeti {
-  - ad: String
-  - doi: String
-  - lisans: String
-  - erisimTarihi: Date
-  - satirSayisi: Integer
-  + oku(yol: String): void
-  + kaliteKontrol(): Boolean
-}
-class Ogrenci {
-  - ogrenciNo: String
-  - yasGrubu: Integer
-  - ekIs: Boolean
-  - haftalikCalisma: Integer
-  - devam: Integer
-  - kumGNO: Integer
-  + gno3Ustu(): Boolean
-}
-class Ders {
-  - dersId: Integer
-}
-class NotKaydi {
-  - notKodu: Integer
-  + harfNotu(): String
-}
-class Analiz {
-  - alfa: Float
-  + betimselOzet(): Table
-  + grafikUret(): void
-}
-class TestSonucu {
-  - hipotez: String
-  - testAdi: String
-  - istatistik: Float
-  - pDegeri: Float
-  - etkiBuyuklugu: String
-  + karar(): String
+package "src/calisma_basari" {
+  class "veri" as veri <<module>> {
+    + VARSAYILAN_CSV: Path
+    + GECERLI_ARALIK: dict
+    + veri_yukle(yol): DataFrame
+    + dogrula(veri): DataFrame
+    + yeniden_kodla(veri): DataFrame
+    + hazirla(yol): DataFrame
+  }
+  class "istatistik" as ist <<module>> {
+    + ALFA = 0.05
+    + karar(p, alfa): str
+    + rank_biserial(u, n1, n2): float
+    + betimsel_ozet(veri): DataFrame
+    + iki_grup(veri, sutun, hipotez): TestSonucu
+    + devam_fisher(veri): TestSonucu
+    + spearman(veri, x, y, hipotez): TestSonucu
+    + tum_testler(veri): DataFrame
+    + ders_ici_kontrol(veri, ders): dict
+    + karar_agaci_cv(veri): dict
+  }
+  class "grafikler" as graf <<module>> {
+    + grup_cubuk(tablo, baslik, x, dosya): Path
+    + devam_ve_calisma(veri, tablo, dosya): Path
+  }
+  class "~__main~__.py" as cli <<CLI>> {
+    + BEKLENEN_DOSYALAR: list
+    + calistir(veri_yolu, cikti): dict
+    + main(argv): int
+  }
 }
 
-VeriSeti "1" *-- "1..*" Ogrenci : içerir >
-Ogrenci "1" -- "1" NotKaydi : alır >
-Ders "1" -- "0..*" NotKaydi : verilir >
-Analiz "1" --> "1" VeriSeti : kullanır >
-Analiz "1" *-- "1..*" TestSonucu : üretir >
+class Ogrenci <<veri satırı>> {
+  ogrenci_no: str
+  ek_is: int
+  haftalik_calisma: int
+  devam: int
+  kum_gno: int
+  ders: int
+  not_kodu: int
+  --
+  calisiyor: int
+  derse_her_zaman: int
+  gno_3_ustu: int
+}
+class TestSonucu <<dict>> {
+  hipotez: str
+  test: str
+  istatistik: float
+  p: float
+  etki: str
+  karar: str
+}
+package "tests" {
+  class "test_veri\ntest_istatistik\ntest_sistem" as tst <<PyTest>>
+}
+
+cli ..> veri : kullanır
+cli ..> ist : kullanır
+cli ..> graf : kullanır
+veri "1" --> "145" Ogrenci : üretir
+ist ..> Ogrenci : okur
+ist "1" --> "1..*" TestSonucu : üretir
+tst ..> cli : sınar
+tst ..> ist : sınar
+tst ..> veri : sınar
 @enduml

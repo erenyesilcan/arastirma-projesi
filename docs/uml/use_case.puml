@@ -10,34 +10,37 @@ skinparam usecase {
 skinparam actorBorderColor #333333
 skinparam packageStyle rectangle
 left to right direction
-title Use Case Diyagramı: İkincil Veri Analizi Süreci
+title Use Case Diyagramı: Analiz Yazılımı ve Doğrulama Süreci (final)
 
 actor "Araştırmacı\n(öğrenci)" as R
 actor "Ders yürütücüsü" as H
 actor "UCI ML Repository\n(dış sistem)" as UCI
+actor "GitHub Actions\n(CI)" as CI
 
-rectangle "Araştırma veri analizi süreci" {
-  usecase "Veri setini seç ve\nlisansını doğrula" as UC1
-  usecase "CSV verisini indir" as UC2
-  usecase "Veri kalitesini kontrol et" as UC3
+rectangle "calisma_basari analiz yazılımı" {
+  usecase "Veri setini indir ve\nlisansını doğrula" as UC1
+  usecase "Analizi çalıştır\n(python -m calisma_basari)" as UC2
+  usecase "Veriyi doğrula" as UC3
   usecase "Değişkenleri yeniden kodla" as UC4
-  usecase "Betimsel analiz yap" as UC5
-  usecase "Hipotez testlerini uygula" as UC6
-  usecase "Grafik ve tablo üret" as UC7
-  usecase "Keşif amaçlı karar\nağacı modeli kur" as UC8
-  usecase "Sonuçları GitHub'a\ncommit et" as UC9
-  usecase "Raporu ve repoyu incele" as UC10
+  usecase "Betimsel analiz ve\nhipotez testleri" as UC5
+  usecase "Tablo, şekil ve\nsonuc.json üret" as UC6
+  usecase "Karar ağacı keşif modeli" as UC7
+  usecase "Otomatik testleri çalıştır\n(PyTest)" as UC8
+  usecase "Colab'da notebook'u çalıştır" as UC9
+  usecase "Makale, repo ve\nvideoyu incele" as UC10
 }
 
 R --> UC1
 R --> UC2
-R --> UC5
-R --> UC6
+R --> UC8
 R --> UC9
-UC2 --> UCI
-UC5 ..> UC3 : <<include>>
-UC6 ..> UC4 : <<include>>
-UC5 ..> UC7 : <<include>>
-UC8 ..> UC6 : <<extend>>
+UC1 --> UCI
+UC2 ..> UC3 : <<include>>
+UC2 ..> UC4 : <<include>>
+UC2 ..> UC5 : <<include>>
+UC2 ..> UC6 : <<include>>
+UC7 ..> UC5 : <<extend>>
+UC9 ..> UC2 : <<include>>
+CI --> UC8
 H --> UC10
 @enduml

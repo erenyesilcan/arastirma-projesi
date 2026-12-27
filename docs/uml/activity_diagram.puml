@@ -7,30 +7,42 @@ skinparam activity {
   BackgroundColor #EAF2FC
   BorderColor #2a78d6
 }
-title Activity Diyagramı: Veri Hazırlama ve Analiz Akışı
+title Activity Diyagramı: Analiz ve Test Akışı (final)
 start
-:Araştırma sorusuna uygun açık veri setlerini tara;
-repeat
-  :Bir veri seti seç;
-repeat while (Gerçek veri, uygun lisans ve gerekli değişkenler var mı?) is ([Hayır])
-->[Evet];
-:CSV dosyasını indir ve data/ klasörüne kaydet;
-:Eksik, tekrarlı ve aralık dışı değerleri kontrol et;
-if (Kontroller geçti mi?) then ([Evet])
+:python -m calisma_basari çalıştırılır;
+:CSV okunur (veri_yukle);
+if (Dosya ve beklenen sütunlar var mı?) then ([Evet])
 else ([Hayır])
-  :Sorunu belgele ve veriyi düzelt;
+  :Hata mesajı yaz, çıkış kodu 1;
+  stop
 endif
-:Değişkenleri yeniden kodla (çalışıyor, her zaman devam, GNO ≥ 3.00);
-:Betimsel istatistik ve yüzde tabloları;
-:Grafikleri üret (Şekil 1–4);
-:Mann–Whitney U, Fisher, Spearman testlerini uygula;
-if (p < 0,05?) then ([Evet])
-  :H₀ reddedilir;
+:Eksik değer ve kod aralıklarını denetle (dogrula);
+if (Bütün kodlar geçerli mi?) then ([Evet])
 else ([Hayır])
-  :H₀ reddedilemez;
+  :ValueError: aralık dışı değer, çıkış kodu 1;
+  stop
 endif
-:Karıştırıcı değişkeni (ders) kontrol et;
-:Sonuçları CSV / JSON / PNG olarak kaydet;
-:GitHub'a commit et ve raporu yaz;
+:Değişkenleri yeniden kodla;
+fork
+  :Betimsel özet ve yüzde tabloları;
+  :Şekil 1–4 (PNG);
+fork again
+  :Mann–Whitney U, Fisher, Spearman;
+  if (p < 0,05?) then ([Evet])
+    :H₀ reddedildi;
+  else ([Hayır])
+    :H₀ reddedilemedi;
+  endif
+  :Ders içi karıştırıcı kontrolü;
+  :Karar ağacı 5 katlı çapraz doğrulama;
+end fork
+:CSV, PNG ve sonuc.json kaydet;
+:git push;
+:GitHub Actions: PyTest (29 test) + uçtan uca çalıştırma;
+if (Bütün testler geçti mi?) then ([Evet])
+  :Sonuçlar raporda kullanılır;
+else ([Hayır])
+  :Hata düzeltilir, testler yeniden çalıştırılır;
+endif
 stop
 @enduml
